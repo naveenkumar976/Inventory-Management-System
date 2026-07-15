@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Suppliers — InvenTrack</title>
+  <meta name="description" content="Manage your product suppliers and vendor contacts."/>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay hidden" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📦</div>
+      <span class="logo-text">InvenTrack</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Navigation</div>
+      <a href="/"                class="nav-item" id="nav-dashboard">  <span class="nav-icon">⊞</span> Dashboard</a>
+      <a href="/products.html"   class="nav-item" id="nav-products">  <span class="nav-icon">📋</span> Products</a>
+      <a href="/categories.html" class="nav-item" id="nav-categories"><span class="nav-icon">🏷️</span> Categories</a>
+      <a href="/suppliers.html"  class="nav-item active" id="nav-suppliers"> <span class="nav-icon">🚚</span> Suppliers</a>
+      <a href="/transactions.html" class="nav-item" id="nav-transactions"><span class="nav-icon">⇄</span> Transactions</a>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebar-avatar">A</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-username" id="sidebar-username">Loading…</div>
+        <div class="sidebar-email"    id="sidebar-email"></div>
+      </div>
+      <button id="sidebar-logout" title="Logout">⏻</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="page-header-left" style="display:flex;align-items:center;gap:12px;">
+        <button class="hamburger" onclick="openSidebar()" aria-label="Open menu">☰</button>
+        <div>
+          <h1 class="page-title">Suppliers</h1>
+          <p class="page-sub" id="sup-count">Track your vendor and supplier contacts</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">+ Add Supplier</button>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Contact Person</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Address</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="sup-tbody">
+            <tr><td colspan="7" class="empty-cell">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="sup-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="sup-modal-title">Add Supplier</span>
+      <button class="modal-close" onclick="closeModal('sup-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="sup-form" onsubmit="submitSupplier(event)">
+        <input type="hidden" id="sup-id"/>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s-name">Supplier Name *</label>
+            <input type="text" id="s-name" class="form-control" placeholder="e.g. Acme Corp" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s-contact">Contact Person</label>
+            <input type="text" id="s-contact" class="form-control" placeholder="e.g. John Doe"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="s-email">Email</label>
+            <input type="email" id="s-email" class="form-control" placeholder="contact@supplier.com"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s-phone">Phone</label>
+            <input type="text" id="s-phone" class="form-control" placeholder="+91 98765 43210"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="s-address">Address</label>
+          <textarea id="s-address" class="form-control" placeholder="Full supplier address…"></textarea>
+        </div>
+        <div class="modal-footer" style="padding:0; border:none; margin-top:8px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('sup-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/js/auth.js"></script>
+<script>
+  auth.guard();
+  auth.renderSidebarUser();
+  function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.remove('hidden'); }
+  function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebar-overlay').classList.add('hidden'); }
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/suppliers.js"></script>
+</body>
+</html>
+

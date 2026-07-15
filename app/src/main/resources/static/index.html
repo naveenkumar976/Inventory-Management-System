@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — InvenTrack</title>
+  <meta name="description" content="Inventory Management System dashboard with real-time stock overview and recent activity."/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay hidden" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📦</div>
+      <span class="logo-text">InvenTrack</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Navigation</div>
+      <a href="/" class="nav-item active" id="nav-dashboard">
+        <span class="nav-icon">⊞</span> Dashboard
+      </a>
+      <a href="/products.html" class="nav-item" id="nav-products">
+        <span class="nav-icon">📋</span> Products
+      </a>
+      <a href="/categories.html" class="nav-item" id="nav-categories">
+        <span class="nav-icon">🏷️</span> Categories
+      </a>
+      <a href="/suppliers.html" class="nav-item" id="nav-suppliers">
+        <span class="nav-icon">🚚</span> Suppliers
+      </a>
+      <a href="/transactions.html" class="nav-item" id="nav-transactions">
+        <span class="nav-icon">⇄</span> Transactions
+      </a>
+    </div>
+
+    <!-- Spacer pushes user widget to bottom -->
+    <div class="sidebar-spacer"></div>
+
+    <!-- User profile widget -->
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebar-avatar">A</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-username" id="sidebar-username">Loading…</div>
+        <div class="sidebar-email"    id="sidebar-email"></div>
+      </div>
+      <button id="sidebar-logout" title="Logout">⏻</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="page-header">
+      <div class="page-header-left" style="display:flex;align-items:center;gap:12px;">
+        <button class="hamburger" id="hamburger-btn" onclick="openSidebar()" aria-label="Open menu">☰</button>
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Welcome back — here's your inventory at a glance.</p>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="loadDashboard()" id="refresh-btn">
+        ↺ Refresh
+      </button>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card c-indigo">
+        <span class="stat-icon">📋</span>
+        <div class="stat-value" id="stat-products">—</div>
+        <div class="stat-label">Total Products</div>
+      </div>
+      <div class="stat-card c-violet">
+        <span class="stat-icon">🏷️</span>
+        <div class="stat-value" id="stat-categories">—</div>
+        <div class="stat-label">Categories</div>
+      </div>
+      <div class="stat-card c-sky">
+        <span class="stat-icon">🚚</span>
+        <div class="stat-value" id="stat-suppliers">—</div>
+        <div class="stat-label">Suppliers</div>
+      </div>
+      <div class="stat-card c-emerald">
+        <span class="stat-icon">⇄</span>
+        <div class="stat-value" id="stat-transactions">—</div>
+        <div class="stat-label">Transactions</div>
+      </div>
+      <div class="stat-card c-red">
+        <span class="stat-icon">⚠️</span>
+        <div class="stat-value" id="stat-lowstock">—</div>
+        <div class="stat-label">Low Stock Items</div>
+      </div>
+      <div class="stat-card c-amber">
+        <span class="stat-icon">💰</span>
+        <div class="stat-value" id="stat-value" style="font-size:20px;">—</div>
+        <div class="stat-label">Inventory Value</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card" style="margin-bottom: 28px; padding: 22px;">
+      <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+        ⚡ Quick Actions
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;">
+        <a href="/products.html?action=new" class="btn btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 12px 18px;">
+          ➕ Add New Product
+        </a>
+        <a href="/transactions.html?action=new" class="btn btn-violet" style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 12px 18px;">
+          ⇄ Record Transaction
+        </a>
+        <a href="/suppliers.html?action=new" class="btn btn-ghost" style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 12px 18px; border: 1px solid var(--border);">
+          🚚 Add Supplier
+        </a>
+        <a href="/categories.html?action=new" class="btn btn-ghost" style="display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 12px 18px; border: 1px solid var(--border);">
+          🏷️ Add Category
+        </a>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="grid-2" style="margin-bottom: 28px;">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">📊</span> Stock Value by Category</span>
+        </div>
+        <div style="height: 260px; display: flex; justify-content: center; align-items: center; padding: 20px;">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">📈</span> Transaction Activity by Type</span>
+        </div>
+        <div style="height: 260px; display: flex; justify-content: center; align-items: center; padding: 20px;">
+          <canvas id="transactionChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom grid: recent transactions + low stock -->
+    <div class="grid-2">
+      <!-- Recent Transactions -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">⇄</span> Recent Transactions</span>
+          <a href="/transactions.html" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Type</th>
+                <th>Qty</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tx-body">
+              <tr><td colspan="4" class="empty-cell">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Low Stock Products -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><span class="card-title-icon">⚠️</span> Low Stock Alerts</span>
+          <a href="/products.html" class="btn btn-ghost btn-sm">View All</a>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>SKU</th>
+                <th>Qty</th>
+                <th>Min</th>
+              </tr>
+            </thead>
+            <tbody id="low-stock-body">
+              <tr><td colspan="4" class="empty-cell">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/auth.js"></script>
+<script>
+  auth.guard();
+  auth.renderSidebarUser();
+  function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.remove('hidden'); }
+  function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebar-overlay').classList.add('hidden'); }
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>
+

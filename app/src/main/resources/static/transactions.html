@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transactions — InvenTrack</title>
+  <meta name="description" content="Record and view stock-in, stock-out, and adjustment transactions."/>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay hidden" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<div class="app-layout">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📦</div>
+      <span class="logo-text">InvenTrack</span>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-label">Navigation</div>
+      <a href="/"                class="nav-item" id="nav-dashboard">  <span class="nav-icon">⊞</span> Dashboard</a>
+      <a href="/products.html"   class="nav-item" id="nav-products">  <span class="nav-icon">📋</span> Products</a>
+      <a href="/categories.html" class="nav-item" id="nav-categories"><span class="nav-icon">🏷️</span> Categories</a>
+      <a href="/suppliers.html"  class="nav-item" id="nav-suppliers"> <span class="nav-icon">🚚</span> Suppliers</a>
+      <a href="/transactions.html" class="nav-item active" id="nav-transactions"><span class="nav-icon">⇄</span> Transactions</a>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sidebar-avatar">A</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-username" id="sidebar-username">Loading…</div>
+        <div class="sidebar-email"    id="sidebar-email"></div>
+      </div>
+      <button id="sidebar-logout" title="Logout">⏻</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="page-header-left" style="display:flex;align-items:center;gap:12px;">
+        <button class="hamburger" onclick="openSidebar()" aria-label="Open menu">☰</button>
+        <div>
+          <h1 class="page-title">Stock Transactions</h1>
+          <p class="page-sub" id="tx-count">Complete history of all stock movements</p>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">+ New Transaction</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <select id="filter-product" class="form-control" onchange="handleFilter()" style="width:200px;">
+          <option value="">All Products</option>
+        </select>
+        <select id="filter-type" class="form-control" onchange="handleFilter()" style="width:160px;">
+          <option value="">All Types</option>
+          <option value="IN">↑ Stock In</option>
+          <option value="OUT">↓ Stock Out</option>
+          <option value="ADJUSTMENT">⇄ Adjustment</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date &amp; Time</th>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Type</th>
+              <th>Quantity</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody id="tx-tbody">
+            <tr><td colspan="7" class="empty-cell">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- New Transaction Modal -->
+<div class="modal-overlay" id="tx-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">New Stock Transaction</span>
+      <button class="modal-close" onclick="closeModal('tx-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="tx-form" onsubmit="submitTransaction(event)">
+        <div class="form-group">
+          <label class="form-label" for="tx-product">Product *</label>
+          <select id="tx-product" class="form-control" required>
+            <option value="">— Select product —</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="tx-type">Transaction Type *</label>
+            <select id="tx-type" class="form-control" required>
+              <option value="">— Select type —</option>
+              <option value="IN">↑ Stock In (Purchase / Return)</option>
+              <option value="OUT">↓ Stock Out (Sale / Dispatch)</option>
+              <option value="ADJUSTMENT">⇄ Manual Adjustment</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tx-qty">Quantity *</label>
+            <input type="number" id="tx-qty" class="form-control" placeholder="e.g. 50" min="1" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tx-note">Note / Reason</label>
+          <textarea id="tx-note" class="form-control" placeholder="Optional description of this transaction…"></textarea>
+        </div>
+        <p id="tx-hint" style="font-size:12px; color: var(--text-muted); margin-bottom:8px;"></p>
+        <div class="modal-footer" style="padding:0; border:none; margin-top:8px;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('tx-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="/js/auth.js"></script>
+<script>
+  auth.guard();
+  auth.renderSidebarUser();
+  function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.remove('hidden'); }
+  function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebar-overlay').classList.add('hidden'); }
+</script>
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/transactions.js"></script>
+</body>
+</html>

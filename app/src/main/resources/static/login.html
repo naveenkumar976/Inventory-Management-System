@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign In — InvenTrack</title>
+  <meta name="description" content="Sign in or create an account to access InvenTrack Inventory Management System."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"/>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <style>
+    /* ── Auth-page overrides (no sidebar) ───────────────────────────── */
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    body::before {
+      background:
+        radial-gradient(ellipse 70% 60% at 20% 20%, rgba(99,102,241,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(139,92,246,0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 40% at 60% 10%, rgba(59,130,246,0.08) 0%, transparent 60%);
+    }
+
+    /* ── Auth card ──────────────────────────────────────────────────── */
+    .auth-wrapper {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px;
+      padding: 20px;
+    }
+
+    /* Brand header */
+    .auth-brand {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin-bottom: 32px;
+    }
+    .auth-brand-icon {
+      width: 46px; height: 46px;
+      background: var(--accent-grad);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 6px 24px rgba(99,102,241,0.5);
+    }
+    .auth-brand-name {
+      font-size: 24px; font-weight: 800; letter-spacing: -0.5px;
+      background: var(--accent-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Card */
+    .auth-card {
+      background: rgba(13,17,23,0.85);
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 20px;
+      padding: 36px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04) inset;
+    }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex; gap: 4px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px; padding: 4px;
+      margin-bottom: 30px;
+    }
+    .auth-tab {
+      flex: 1; padding: 9px 12px;
+      border: none; background: transparent;
+      border-radius: 8px; cursor: pointer;
+      font-family: inherit; font-size: 13.5px; font-weight: 500;
+      color: var(--text-2);
+      transition: var(--trans);
+    }
+    .auth-tab.active {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.4);
+    }
+
+    /* Form panels */
+    .auth-panel { display: none; }
+    .auth-panel.active { display: block; }
+
+    .auth-heading {
+      font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+    .auth-sub {
+      font-size: 13px; color: var(--text-2);
+      margin-bottom: 24px;
+    }
+
+    /* Input with icon */
+    .input-icon-wrap {
+      position: relative;
+    }
+    .input-icon-wrap .input-icon {
+      position: absolute; left: 13px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px; color: var(--text-muted);
+      pointer-events: none; line-height: 1;
+    }
+    .input-icon-wrap .form-control { padding-left: 40px; }
+
+    /* Password toggle */
+    .input-icon-wrap .pw-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 14px; padding: 2px;
+      transition: color 0.2s;
+    }
+    .input-icon-wrap .pw-toggle:hover { color: var(--text); }
+    .input-icon-wrap .form-control.has-toggle { padding-right: 40px; }
+
+    /* Submit button */
+    .auth-submit {
+      width: 100%;
+      padding: 12px;
+      font-size: 14.5px; font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: none; cursor: pointer;
+      font-family: inherit;
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(99,102,241,0.4);
+      transition: var(--trans);
+      margin-top: 6px;
+    }
+    .auth-submit:hover {
+      opacity: 0.9;
+      box-shadow: 0 8px 26px rgba(99,102,241,0.55);
+      transform: translateY(-1px);
+    }
+    .auth-submit:active { transform: translateY(0); }
+    .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Error / success message */
+    .auth-msg {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 500;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .auth-msg.error   { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: #f87171; display: block; }
+    .auth-msg.success { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25); color: #34d399; display: block; }
+
+    /* Divider */
+    .auth-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0; color: var(--text-muted); font-size: 12px;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* Demo credentials hint */
+    .auth-demo {
+      margin-top: 18px;
+      padding: 10px 14px;
+      background: rgba(99,102,241,0.07);
+      border: 1px solid rgba(99,102,241,0.18);
+      border-radius: var(--radius-sm);
+      font-size: 12px; color: var(--text-2);
+      text-align: center;
+      line-height: 1.6;
+    }
+    .auth-demo strong { color: var(--accent); }
+
+    /* Footer */
+    .auth-footer {
+      text-align: center; margin-top: 24px;
+      font-size: 12px; color: var(--text-muted);
+    }
+
+    /* Spinner inside button */
+    .btn-spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      display: inline-block; vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-wrapper">
+
+  <!-- Brand -->
+  <div class="auth-brand">
+    <div class="auth-brand-icon">📦</div>
+    <span class="auth-brand-name">InvenTrack</span>
+  </div>
+
+  <!-- Card -->
+  <div class="auth-card">
+
+    <!-- Tabs -->
+    <div class="auth-tabs" role="tablist">
+      <button class="auth-tab active" id="tab-login"  onclick="switchTab('login')"  role="tab" aria-selected="true">Sign In</button>
+      <button class="auth-tab"        id="tab-signup" onclick="switchTab('signup')" role="tab" aria-selected="false">Create Account</button>
+    </div>
+
+    <!-- ── LOGIN PANEL ─────────────────────────────────────────── -->
+    <div class="auth-panel active" id="panel-login" role="tabpanel">
+      <h1 class="auth-heading">Welcome back 👋</h1>
+      <p class="auth-sub">Sign in to your InvenTrack account</p>
+
+      <div class="auth-msg" id="login-msg"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-identifier">Username or Email</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="login-identifier" class="form-control"
+                   placeholder="Enter username or email" autocomplete="username" required/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label" for="login-password">Password</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="login-password" class="form-control has-toggle"
+                   placeholder="Enter your password" autocomplete="current-password" required/>
+            <button type="button" class="pw-toggle" onclick="togglePw('login-password', this)" aria-label="Show password">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="auth-submit" id="login-btn">Sign In</button>
+      </form>
+
+      <div class="auth-demo">
+        <strong>💡 First time?</strong> Switch to <em>Create Account</em> to register.<br/>
+        Or try: <strong>admin</strong> / <strong>admin123</strong>
+      </div>
+    </div>
+
+    <!-- ── SIGNUP PANEL ────────────────────────────────────────── -->
+    <div class="auth-panel" id="panel-signup" role="tabpanel">
+      <h1 class="auth-heading">Create your account ✨</h1>
+      <p class="auth-sub">Join InvenTrack and manage your inventory</p>
+
+      <div class="auth-msg" id="signup-msg"></div>
+
+      <form id="signup-form" onsubmit="handleSignup(event)" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="signup-username">Username</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" id="signup-username" class="form-control"
+                   placeholder="Choose a username" autocomplete="username" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-email">Email Address</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">✉</span>
+            <input type="email" id="signup-email" class="form-control"
+                   placeholder="you@example.com" autocomplete="email" required/>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label" for="signup-password">Password <span style="color:var(--text-muted);font-weight:400;">(min 6 chars)</span></label>
+          <div class="input-icon-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="signup-password" class="form-control has-toggle"
+                   placeholder="Create a strong password" autocomplete="new-password" required/>
+            <button type="button" class="pw-toggle" onclick="togglePw('signup-password', this)" aria-label="Show password">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="auth-submit" id="signup-btn">Create Account</button>
+      </form>
+    </div>
+
+  </div><!-- /card -->
+
+  <p class="auth-footer">© 2026 InvenTrack · Inventory Management System</p>
+
+</div><!-- /wrapper -->
+
+<script src="/js/auth.js"></script>
+<script>
+  // ── Seed a default admin user if none exist ─────────────────────────
+  (function seedAdmin() {
+    const users = JSON.parse(localStorage.getItem('inventrack_users') || '[]');
+    if (!users.length) {
+      // Pre-register admin/admin123
+      auth.signup('admin', 'admin@inventrack.com', 'admin123');
+      // Clear auto-session from signup — user must log in
+      localStorage.removeItem('inventrack_session');
+    }
+  })();
+
+  // Redirect if already logged in
+  if (auth.isLoggedIn()) window.location.replace('/');
+
+  // ── Tab switcher ────────────────────────────────────────────────────
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => {
+      t.classList.toggle('active', t.id === 'tab-' + tab);
+      t.setAttribute('aria-selected', t.id === 'tab-' + tab);
+    });
+    document.querySelectorAll('.auth-panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'panel-' + tab);
+    });
+    clearMsgs();
+  }
+
+  function clearMsgs() {
+    document.querySelectorAll('.auth-msg').forEach(m => {
+      m.className = 'auth-msg'; m.textContent = '';
+    });
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.className = 'auth-msg ' + type;
+    el.textContent = text;
+  }
+
+  // ── Password visibility toggle ───────────────────────────────────────
+  function togglePw(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (inp.type === 'password') {
+      inp.type = 'text'; btn.textContent = '🙈';
+    } else {
+      inp.type = 'password'; btn.textContent = '👁';
+    }
+  }
+
+  // ── Set button loading state ─────────────────────────────────────────
+  function setLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    if (loading) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spinner"></span> Please wait…';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = btn.id === 'login-btn' ? 'Sign In' : 'Create Account';
+    }
+  }
+
+  // ── Login handler ────────────────────────────────────────────────────
+  function handleLogin(e) {
+    e.preventDefault();
+    clearMsgs();
+    const identifier = document.getElementById('login-identifier').value.trim();
+    const password   = document.getElementById('login-password').value;
+
+    if (!identifier || !password) {
+      showMsg('login-msg', 'Please fill in all fields.', 'error'); return;
+    }
+
+    setLoading('login-btn', true);
+    // Small delay to show loading state
+    setTimeout(() => {
+      const result = auth.login(identifier, password);
+      setLoading('login-btn', false);
+      if (result.ok) {
+        showMsg('login-msg', '✓ Login successful! Redirecting…', 'success');
+        setTimeout(() => window.location.replace('/'), 600);
+      } else {
+        showMsg('login-msg', result.error, 'error');
+        document.getElementById('login-password').focus();
+      }
+    }, 350);
+  }
+
+  // ── Signup handler ───────────────────────────────────────────────────
+  function handleSignup(e) {
+    e.preventDefault();
+    clearMsgs();
+    const username = document.getElementById('signup-username').value.trim();
+    const email    = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+
+    setLoading('signup-btn', true);
+    setTimeout(() => {
+      const result = auth.signup(username, email, password);
+      setLoading('signup-btn', false);
+      if (result.ok) {
+        showMsg('signup-msg', '✓ Account created! Redirecting to dashboard…', 'success');
+        setTimeout(() => window.location.replace('/'), 700);
+      } else {
+        showMsg('signup-msg', result.error, 'error');
+      }
+    }, 350);
+  }
+</script>
+</body>
+</html>
